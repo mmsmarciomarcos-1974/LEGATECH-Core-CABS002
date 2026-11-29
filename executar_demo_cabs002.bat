@@ -47,7 +47,7 @@ goto setup_run
 if not exist "%INPUT%" if /i not "%MODE%"=="sqlite_amostra" goto missing_input
 for /f %%i in ('powershell -NoProfile -Command "Get-Date -Format yyyyMMdd_HHmmss"') do set "TS=%%i"
 if not defined TS goto timestamp_error
-set "OUT=data\sample\saida_demo_%MODE%_%TS%"
+set "OUT=data\sample\saida_demo_%MODE%"
 set "LOG=logs\execucao_demo_%MODE%_%TS%.log"
 
 (
@@ -81,7 +81,7 @@ echo.
 type "%LOG%"
 echo.
 echo Log: %LOG%
-echo Saida: %OUT%
+echo Pasta-base de saida: %OUT%
 pause
 exit /b %RC%
 
