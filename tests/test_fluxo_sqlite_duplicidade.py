@@ -128,8 +128,12 @@ def main():
             f"Core retornou RC={processo.returncode}"
         )
 
-        aceitos = saida / "aceitos.csv"
-        rejeitados = saida / "rejeitados.csv"
+        # O Core acrescenta timestamp ao nome-base passado em --export.
+        pastas_saida = list(temporaria.glob("saida_*"))
+        exigir(bool(pastas_saida), "pasta de exportacao com timestamp nao foi criada")
+        saida_gerada = max(pastas_saida, key=lambda pasta: pasta.stat().st_mtime)
+        aceitos = saida_gerada / "aceitos.csv"
+        rejeitados = saida_gerada / "rejeitados.csv"
 
         exigir(aceitos.exists(), "aceitos.csv nao foi criado")
         exigir(rejeitados.exists(), "rejeitados.csv nao foi criado")
