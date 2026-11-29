@@ -11,6 +11,7 @@
 #include <ctime>
 #include <iomanip>
 #include <sstream>
+#include <fstream>
 #include "include/CatalogoTuss.h"
 #include "include/SQLiteAuditoriaValidacao.h"
 #include "include/SaidasValidacao.h"
@@ -110,6 +111,83 @@ std::string resolverCaminhoTuss60(const std::string& versaoCatalogo)
         "Nao foi possivel localizar " + relativo.generic_string() + ".");
 }
 
+std::map<std::size_t, std::size_t> carregarContagensTuss19(
+    const std::string& versaoCatalogo)
+{
+    const std::filesystem::path relativo =
+        std::filesystem::path("data") / "reference" / "tuss19_manifest.csv";
+    std::filesystem::path base = std::filesystem::current_path();
+    std::filesystem::path caminhoManifesto;
+
+    while (true)
+    {
+        const auto candidato = base / relativo;
+        if (std::filesystem::is_regular_file(candidato))
+        {
+            caminhoManifesto = candidato;
+            break;
+        }
+        const auto pai = base.parent_path();
+        if (pai == base)
+            break;
+        base = pai;
+    }
+
+    if (caminhoManifesto.empty())
+    {
+        if (versaoCatalogo == "202501")
+            throw std::runtime_error(
+                "Nao foi possivel localizar data/reference/tuss19_manifest.csv.");
+        return {};
+    }
+
+    std::ifstream arquivo(caminhoManifesto);
+    if (!arquivo)
+        throw std::runtime_error("Nao foi possivel ler o manifesto TUSS 19.");
+
+    std::map<std::size_t, std::size_t> contagens;
+    std::string linha;
+    std::size_t numeroLinha = 0;
+    while (std::getline(arquivo, linha))
+    {
+        ++numeroLinha;
+        if (numeroLinha == 1 && linha == "versao,parte,registros_esperados")
+            continue;
+        if (linha.empty())
+            continue;
+
+        std::istringstream campos(linha);
+        std::string versao, parteTexto, registrosTexto, extra;
+        if (!std::getline(campos, versao, ',') ||
+            !std::getline(campos, parteTexto, ',') ||
+            !std::getline(campos, registrosTexto, ',') ||
+            std::getline(campos, extra, ',') || !competenciaValida(versao))
+            throw std::runtime_error(
+                "Linha invalida no manifesto TUSS 19: " + std::to_string(numeroLinha));
+
+        std::size_t usadosParte = 0;
+        std::size_t usadosRegistros = 0;
+        const auto parte = std::stoull(parteTexto, &usadosParte);
+        const auto registros = std::stoull(registrosTexto, &usadosRegistros);
+        if (usadosParte != parteTexto.size() || usadosRegistros != registrosTexto.size() ||
+            parte == 0 || registros == 0)
+            throw std::runtime_error(
+                "Contagem invalida no manifesto TUSS 19, linha " +
+                std::to_string(numeroLinha));
+
+        if (versao == versaoCatalogo &&
+            !contagens.emplace(static_cast<std::size_t>(parte),
+                               static_cast<std::size_t>(registros)).second)
+            throw std::runtime_error("Parte duplicada no manifesto TUSS 19: " + versao);
+    }
+
+    if (versaoCatalogo == "202501" && contagens.empty())
+        throw std::runtime_error("Manifesto TUSS 19 sem contagens para 202501.");
+    if (!contagens.empty() && contagens.rbegin()->first != contagens.size())
+        throw std::runtime_error("Manifesto TUSS 19 possui lacuna entre as partes.");
+    return contagens;
+}
+
 std::vector<ReferenciaCatalogoTuss> resolverReferenciasTuss19(
     const std::string& versaoCatalogo)
 {
@@ -117,10 +195,8 @@ std::vector<ReferenciaCatalogoTuss> resolverReferenciasTuss19(
     const std::filesystem::path relativo =
         std::filesystem::path("data") / "reference" /
         ("tuss19_" + versaoCatalogo);
-    // Contagens conhecidas: validar apenas os arquivos TUSS 19 conferidos.
-    static const std::map<std::string, std::vector<std::size_t>> contagensConhecidas{
-        {"202501", {184598, 184598, 184598, 184598, 184598, 184598, 184594}}
-    };
+    // Contagens conferidas ficam em manifesto versionado, fora do codigo-fonte.
+    const auto contagens = carregarContagensTuss19(versaoCatalogo);
     std::filesystem::path base = std::filesystem::current_path();
 
     while (true)
@@ -152,9 +228,7 @@ std::vector<ReferenciaCatalogoTuss> resolverReferenciasTuss19(
 
         if (!partes.empty())
         {
-            const auto contagens = contagensConhecidas.find(versaoCatalogo);
-            if (contagens != contagensConhecidas.end() &&
-                partes.size() != contagens->second.size())
+            if (!contagens.empty() && partes.size() != contagens.size())
                 throw std::runtime_error(
                     "Catalogo TUSS 19 incompleto: quantidade de partes divergente em " +
                     versaoCatalogo + ".");
@@ -171,8 +245,9 @@ std::vector<ReferenciaCatalogoTuss> resolverReferenciasTuss19(
                 const auto parte = partes.find(i);
                 if (parte == partes.end())
                     throw std::runtime_error("Parte do catalogo TUSS 19 ausente");
+                const auto contagem = contagens.find(i);
                 const std::size_t registrosEsperados =
-                    contagens == contagensConhecidas.end() ? 0 : contagens->second[i - 1];
+                    contagem == contagens.end() ? 0 : contagem->second;
                 referencias.push_back(
                     {parte->second.string(), "19", registrosEsperados});
             }
