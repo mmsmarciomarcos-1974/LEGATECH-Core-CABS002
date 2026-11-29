@@ -161,7 +161,7 @@ O equipamento tem 4 GB de RAM instalada, sem slot para expansão; o Windows reco
 A execução confirma o processamento integral do recorte estadual público PR/202501 pelo Core atual no Windows e complementa a execução atual no Ubuntu. O recorte não representa a base nacional; os resultados dependem das regras operacionais e dos snapshots TUSS versionados descritos nesta matriz.
 ## Regras complementares e nomenclatura
 
-A rejeição de conteúdo duplicado compara os onze campos do registro. Essa regra complementar é identificada nos documentos do projeto como **DUP-01**. Os testes `tests/test_fluxo_validacao.py` e `tests/test_fluxo_sqlite_duplicidade.py` passaram nos dois sistemas; a documentação específica está em [VALIDACAO_DUPLICIDADE.md](VALIDACAO_DUPLICIDADE.md).
+A regra complementar **DUP-01** compara todos os campos disponíveis no layout: 13 no CSV TISS atual e 11 no CSV legado/SQLite normalizado. A implementação foi ajustada para incluir `QT_ITEM_EVENTO_PAGO` e `VL_ITEM_EVENTO_PAGO` quando presentes. Os resultados integrais e de amostra registrados nesta matriz foram obtidos com a chave anterior de 11 campos; suas contagens de duplicidade não devem ser atribuídas à regra revisada até que as execuções sejam repetidas. A documentação específica está em [VALIDACAO_DUPLICIDADE.md](VALIDACAO_DUPLICIDADE.md).
 
 **Distinção em relação ao baseline:** RF07 significa registrar motivos de rejeição. DUP-01 identifica a detecção de registros duplicados, uma regra adicional, sem alterar a lista ou a numeração dos requisitos aceitos. Eventual incorporação de DUP-01 como novo requisito depende de aprovação do responsável pela disciplina.
 
