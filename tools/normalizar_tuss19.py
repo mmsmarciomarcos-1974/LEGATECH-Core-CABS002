@@ -17,6 +17,8 @@ import openpyxl
 VERSAO = "202501"
 TABELA = "19"
 CABECALHO = ["cd_procedimento", "inicio_vigencia", "fim_vigencia"]
+
+
 def carregar_tamanhos_partes(versao):
     caminho = (
         Path(__file__).resolve().parents[1]
