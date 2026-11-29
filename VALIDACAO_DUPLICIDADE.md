@@ -4,15 +4,18 @@ Esta é uma regra complementar do projeto; ela não altera o baseline dos requis
 
 ## Regra implementada
 
-A detecção compara os 11 valores textuais que chegam ao `RegistroTissBruto`:
+A chave compara todos os campos disponíveis no layout de entrada:
 
-`ID_EVENTO_ATENCAO_SAUDE`, `UF_PRESTADOR`, `DT_REALIZACAO`, `CD_PROCEDIMENTO`, `CD_TABELA_REFERENCIA`, `QT_ITEM_EVENTO_INFORMADO`, `VL_ITEM_EVENTO_INFORMADO`, `VL_ITEM_PAGO_FORNECEDOR`, `UNIDADE_MEDIDA`, `IND_PACOTE` e `IND_TABELA_PROPRIA`.
+- **CSV TISS atual:** 13 campos, incluindo `QT_ITEM_EVENTO_PAGO` e `VL_ITEM_EVENTO_PAGO`.
+- **CSV legado e SQLite normalizado:** 11 campos. Os dois campos pagos ausentes permanecem vazios na representação interna e não são inferidos.
 
-A comparação é feita após a leitura e normalização de cada entrada. A primeira ocorrência segue as demais validações. Uma ocorrência posterior com os mesmos 11 valores é rejeitada com o motivo:
+A sequência da chave é: `ID_EVENTO_ATENCAO_SAUDE`, `UF_PRESTADOR`, `DT_REALIZACAO`, `CD_PROCEDIMENTO`, `CD_TABELA_REFERENCIA`, `QT_ITEM_EVENTO_INFORMADO`, `VL_ITEM_EVENTO_INFORMADO`, `VL_ITEM_PAGO_FORNECEDOR`, `QT_ITEM_EVENTO_PAGO`, `VL_ITEM_EVENTO_PAGO`, `UNIDADE_MEDIDA`, `IND_PACOTE` e `IND_TABELA_PROPRIA`.
 
-`DUPLICIDADE: registro repetido (11 campos identicos)`
+A primeira ocorrência segue as demais validações. Uma ocorrência posterior com todos os valores disponíveis iguais é rejeitada com o motivo:
 
-A regra vale durante o processamento de cada entrada CSV ou SQLite. A repetição isolada de `ID_EVENTO_ATENCAO_SAUDE` não caracteriza duplicidade.
+`DUPLICIDADE: registro repetido (campos identicos)`
+
+Assim, no CSV atual, diferenças em quantidade ou valor pagos distinguem os registros. A repetição isolada de `ID_EVENTO_ATENCAO_SAUDE` não caracteriza duplicidade.
 
 ## Evidências de teste
 
