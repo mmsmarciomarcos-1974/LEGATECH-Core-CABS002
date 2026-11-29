@@ -17,8 +17,37 @@ import openpyxl
 VERSAO = "202501"
 TABELA = "19"
 CABECALHO = ["cd_procedimento", "inicio_vigencia", "fim_vigencia"]
-TAMANHOS_PARTES = [184598, 184598, 184598, 184598, 184598, 184598, 184594]
-REGISTROS_ESPERADOS = sum(TAMANHOS_PARTES)
+def carregar_tamanhos_partes(versao):
+    caminho = (
+        Path(__file__).resolve().parents[1]
+        / "data" / "reference" / "tuss19_manifest.csv"
+    )
+    if not caminho.is_file():
+        raise FileNotFoundError(f"Manifesto de contagens nao encontrado: {caminho}")
+
+    tamanhos = {}
+    with caminho.open(encoding="utf-8-sig", newline="") as arquivo:
+        leitor = csv.DictReader(arquivo)
+        esperado = ["versao", "parte", "registros_esperados"]
+        if leitor.fieldnames != esperado:
+            raise ValueError("Cabecalho invalido no manifesto TUSS 19")
+        for linha in leitor:
+            if linha["versao"] != versao:
+                continue
+            try:
+                parte = int(linha["parte"])
+                registros = int(linha["registros_esperados"])
+            except (TypeError, ValueError) as erro:
+                raise ValueError("Contagem invalida no manifesto TUSS 19") from erro
+            if parte < 1 or registros < 1 or parte in tamanhos:
+                raise ValueError("Parte duplicada ou contagem invalida no manifesto TUSS 19")
+            tamanhos[parte] = registros
+
+    if not tamanhos:
+        raise ValueError(f"Manifesto TUSS 19 sem contagens para {versao}")
+    if sorted(tamanhos) != list(range(1, len(tamanhos) + 1)):
+        raise ValueError("Manifesto TUSS 19 possui lacuna entre as partes")
+    return [tamanhos[parte] for parte in sorted(tamanhos)]
 
 
 def sha256_arquivo(path):
@@ -67,6 +96,8 @@ def gerar(arquivo_zip, diretorio_saida):
     arquivo_zip = Path(arquivo_zip).resolve()
     diretorio_saida = Path(diretorio_saida).resolve()
     diretorio_saida.mkdir(parents=True, exist_ok=True)
+    tamanhos_partes = carregar_tamanhos_partes(VERSAO)
+    registros_esperados = sum(tamanhos_partes)
 
     with zipfile.ZipFile(arquivo_zip) as pacote:
         membros = [
@@ -87,8 +118,8 @@ def gerar(arquivo_zip, diretorio_saida):
             "schema": ";".join(CABECALHO),
             "delimiter": ";",
             "encoding": "UTF-8",
-            "records": REGISTROS_ESPERADOS,
-            "unique_codes": REGISTROS_ESPERADOS,
+            "records": registros_esperados,
+            "unique_codes": registros_esperados,
             "code_lengths": [8, 9],
             "source_archive": "Padrao_TISS_Representacao_de_Conceitos_em_Saude_202501.zip",
             "source_zip_sha256": sha256_arquivo(arquivo_zip),
@@ -113,7 +144,7 @@ def gerar(arquivo_zip, diretorio_saida):
                 saida.close()
             indice_parte += 1
             linhas_na_parte = 0
-            nome = f"tuss19_202501_part{indice_parte + 1:02d}.csv"
+            nome = f"tuss19_{VERSAO}_part{indice_parte + 1:02d}.csv"
             path = diretorio_saida / nome
             saida = path.open("w", encoding="utf-8", newline="")
             writer = csv.writer(saida, delimiter=";", lineterminator="\n")
@@ -129,7 +160,7 @@ def gerar(arquivo_zip, diretorio_saida):
                 try:
                     planilha = workbook.worksheets[1]
                     titulo = str(planilha.cell(7, 1).value or "")
-                    if "202501" not in titulo or "Tabela 19" not in titulo:
+                    if VERSAO not in titulo or "Tabela 19" not in titulo:
                         raise ValueError(f"Identificação da planilha divergente: {titulo!r}")
                     cabecalho_origem = [planilha.cell(9, i).value for i in range(1, 11)]
                     if cabecalho_origem[0] != "Código do Termo" or \
@@ -146,9 +177,9 @@ def gerar(arquivo_zip, diretorio_saida):
                         contagem_tamanhos[len(codigo)] += 1
                         inicio = data_iso(linha[4], obrigatoria=True)
                         fim = data_iso(linha[5], obrigatoria=False)
-                        if total >= REGISTROS_ESPERADOS:
+                        if total >= registros_esperados:
                             raise ValueError("Planilhas excedem a quantidade esperada de códigos")
-                        if indice_parte < 0 or linhas_na_parte == TAMANHOS_PARTES[indice_parte]:
+                        if indice_parte < 0 or linhas_na_parte == tamanhos_partes[indice_parte]:
                             proxima_parte()
                         writer.writerow([codigo, inicio, fim])
                         total += 1
@@ -156,14 +187,14 @@ def gerar(arquivo_zip, diretorio_saida):
                 finally:
                     workbook.close()
                     arquivo_temporario.unlink(missing_ok=True)
-            if total != REGISTROS_ESPERADOS or len(codigos) != REGISTROS_ESPERADOS:
+            if total != registros_esperados or len(codigos) != registros_esperados:
                 raise ValueError(f"Quantidade divergente: {total} registros, {len(codigos)} códigos únicos")
         finally:
             if saida:
                 saida.close()
 
-    for indice, esperado in enumerate(TAMANHOS_PARTES, start=1):
-        path = diretorio_saida / f"tuss19_202501_part{indice:02d}.csv"
+    for indice, esperado in enumerate(tamanhos_partes, start=1):
+        path = diretorio_saida / f"tuss19_{VERSAO}_part{indice:02d}.csv"
         with path.open(encoding="utf-8", newline="") as arquivo:
             contagem = sum(1 for _ in csv.reader(arquivo, delimiter=";")) - 1
         if contagem != esperado:
