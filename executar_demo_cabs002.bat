@@ -58,7 +58,7 @@ set "LOG=logs\execucao_demo_%MODE%_%TS%.log"
   echo Versao dos catalogos TUSS: %VERSAO_CATALOGO_TUSS%
   echo Catalogo TUSS 22: %TUSS22%
   echo Catalogo TUSS 63: %TUSS63%
-  echo Saida: %OUT%
+  echo Pasta-base de saida: %OUT%
   echo Commit:
   git rev-parse --short HEAD
   echo.
