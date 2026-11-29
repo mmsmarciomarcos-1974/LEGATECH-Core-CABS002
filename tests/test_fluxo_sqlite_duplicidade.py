@@ -34,6 +34,13 @@ def ler_csv(caminho):
         return list(csv.DictReader(arquivo, delimiter=";"))
 
 
+def arquivo_exportado(pasta, nome_base, extensao):
+    candidatos = list(pasta.glob(f"{nome_base}_*.{extensao}"))
+    if candidatos:
+        return max(candidatos, key=lambda arquivo: arquivo.stat().st_mtime)
+    return pasta / f"{nome_base}.{extensao}"
+
+
 def main():
     print("=== LEGATECH Core - teste SQLite de duplicidade ===")
 
@@ -132,8 +139,8 @@ def main():
         pastas_saida = list(temporaria.glob("saida_*"))
         exigir(bool(pastas_saida), "pasta de exportacao com timestamp nao foi criada")
         saida_gerada = max(pastas_saida, key=lambda pasta: pasta.stat().st_mtime)
-        aceitos = saida_gerada / "aceitos.csv"
-        rejeitados = saida_gerada / "rejeitados.csv"
+        aceitos = arquivo_exportado(saida_gerada, "aceitos", "csv")
+        rejeitados = arquivo_exportado(saida_gerada, "rejeitados", "csv")
 
         exigir(aceitos.exists(), "aceitos.csv nao foi criado")
         exigir(rejeitados.exists(), "rejeitados.csv nao foi criado")
