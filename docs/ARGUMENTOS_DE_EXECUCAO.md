@@ -14,7 +14,8 @@ da competência do arquivo TISS. Se a opção for omitida, o programa usa `20250
 Os caminhos de TUSS 20, 60 e 19 são montados a partir dessa versão; os arquivos
 TUSS 22 e 63 continuam sendo informados na linha de execução. Para o TUSS 19,
 as partes são localizadas pelo nome e precisam ser sequenciais; a conferência
-de quantidade de registros está cadastrada para a versão `202501`.
+de quantidade de registros para as partes conferidas fica no manifesto versionado
+`data/reference/tuss19_manifest.csv` (atualmente, versão `202501`).
 
 O contrato `AMB_DET` a partir de 2023 reconhece o layout de 13 colunas, incluindo
 `QT_ITEM_EVENTO_PAGO` e `VL_ITEM_EVENTO_PAGO`. O layout anterior de 11 colunas
