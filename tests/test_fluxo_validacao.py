@@ -33,6 +33,13 @@ def contar_csv(caminho):
     return max(0, len(linhas) - 1)
 
 
+def arquivo_exportado(pasta, nome_base, extensao):
+    candidatos = list(pasta.glob(f"{nome_base}_*.{extensao}"))
+    if candidatos:
+        return max(candidatos, key=lambda arquivo: arquivo.stat().st_mtime)
+    return pasta / f"{nome_base}.{extensao}"
+
+
 def main():
     print("=== LEGATECH Core - teste de regressao do fluxo ===")
 
@@ -85,10 +92,10 @@ def main():
     pastas_saida = list(SAIDA.parent.glob(SAIDA.name + "_*"))
     exigir(bool(pastas_saida), "pasta de exportacao com timestamp nao foi criada")
     saida_gerada = max(pastas_saida, key=lambda pasta: pasta.stat().st_mtime)
-    aceitos_csv = saida_gerada / "aceitos.csv"
-    rejeitados_csv = saida_gerada / "rejeitados.csv"
-    contexto_csv = saida_gerada / "contexto.csv"
-    banco_sqlite = saida_gerada / "resultados.db"
+    aceitos_csv = arquivo_exportado(saida_gerada, "aceitos", "csv")
+    rejeitados_csv = arquivo_exportado(saida_gerada, "rejeitados", "csv")
+    contexto_csv = arquivo_exportado(saida_gerada, "contexto", "csv")
+    banco_sqlite = arquivo_exportado(saida_gerada, "resultados", "db")
 
     # Artefatos de saida
     exigir(aceitos_csv.exists(), "aceitos.csv nao foi criado")
