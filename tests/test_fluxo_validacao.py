@@ -26,11 +26,6 @@ TUSS20 = ROOT / "data" / "reference" / "tuss20_202501.csv"
 
 SAIDA = ROOT / "data" / "output" / "saida_regressao_auto"
 
-ACEITOS = SAIDA / "aceitos.csv"
-REJEITADOS = SAIDA / "rejeitados.csv"
-CONTEXTO = SAIDA / "contexto.csv"
-BANCO = SAIDA / "resultados.db"
-
 
 def contar_csv(caminho):
     with caminho.open("r", encoding="utf-8-sig", newline="") as arquivo:
@@ -49,6 +44,9 @@ def main():
 
     if SAIDA.exists():
         shutil.rmtree(SAIDA)
+    for pasta_anterior in SAIDA.parent.glob(SAIDA.name + "_*"):
+        if pasta_anterior.is_dir():
+            shutil.rmtree(pasta_anterior)
 
     ambiente = os.environ.copy()
 
@@ -83,20 +81,28 @@ def main():
 
     exigir(processo.returncode == 0, f"Core retornou RC={processo.returncode}")
 
+    # O Core acrescenta timestamp ao nome-base informado em --export.
+    pastas_saida = list(SAIDA.parent.glob(SAIDA.name + "_*"))
+    exigir(bool(pastas_saida), "pasta de exportacao com timestamp nao foi criada")
+    saida_gerada = max(pastas_saida, key=lambda pasta: pasta.stat().st_mtime)
+    aceitos_csv = saida_gerada / "aceitos.csv"
+    rejeitados_csv = saida_gerada / "rejeitados.csv"
+    contexto_csv = saida_gerada / "contexto.csv"
+    banco_sqlite = saida_gerada / "resultados.db"
+
     # Artefatos de saida
-    exigir(SAIDA.exists(), "pasta de exportacao nao foi criada")
-    exigir(ACEITOS.exists(), "aceitos.csv nao foi criado")
-    exigir(REJEITADOS.exists(), "rejeitados.csv nao foi criado")
-    exigir(CONTEXTO.exists(), "contexto.csv nao foi criado")
-    exigir(BANCO.exists(), "resultados.db nao foi criado")
+    exigir(aceitos_csv.exists(), "aceitos.csv nao foi criado")
+    exigir(rejeitados_csv.exists(), "rejeitados.csv nao foi criado")
+    exigir(contexto_csv.exists(), "contexto.csv nao foi criado")
+    exigir(banco_sqlite.exists(), "resultados.db nao foi criado")
 
     # CSV: 2 validos + 1 valido com alerta; 5 rejeitados.
-    exigir(contar_csv(ACEITOS) == 3, "aceitos.csv deveria conter 3 registros")
-    exigir(contar_csv(REJEITADOS) == 5, "rejeitados.csv deveria conter 5 registros")
-    exigir(contar_csv(CONTEXTO) == 1, "contexto.csv deveria conter 1 execucao")
+    exigir(contar_csv(aceitos_csv) == 3, "aceitos.csv deveria conter 3 registros")
+    exigir(contar_csv(rejeitados_csv) == 5, "rejeitados.csv deveria conter 5 registros")
+    exigir(contar_csv(contexto_csv) == 1, "contexto.csv deveria conter 1 execucao")
 
     # Auditoria SQLite
-    with sqlite3.connect(BANCO) as banco:
+    with sqlite3.connect(banco_sqlite) as banco:
         execucao = banco.execute(
             """
             select
