@@ -44,7 +44,7 @@ fi
 
 mkdir -p logs
 timestamp=$(date '+%Y%m%d_%H%M%S')
-saida="data/sample/saida_demo_${modo}_${timestamp}"
+saida="data/sample/saida_demo_${modo}"
 log="logs/execucao_demo_${modo}_${timestamp}.log"
 commit=$(git rev-parse --short HEAD 2>/dev/null || echo "indisponivel")
 
@@ -52,7 +52,7 @@ commit=$(git rev-parse --short HEAD 2>/dev/null || echo "indisponivel")
   echo "LEGATECH Core - CABS002"
   echo "Data/hora: $(date '+%d/%m/%Y %H:%M:%S')"
   echo "Modo: $modo"
-  echo "Saida: $saida"
+  echo "Pasta-base de saida: $saida"
   echo "Commit: $commit"
   echo
 } | tee "$log"
@@ -64,7 +64,7 @@ rc=${PIPESTATUS[0]}
   echo
   echo "Exit code: $rc"
   echo "Log: $log"
-  echo "Saida: $saida"
+  echo "Pasta-base de saida: $saida"
 } | tee -a "$log"
 
 exit "$rc"
