@@ -134,12 +134,7 @@ std::map<std::size_t, std::size_t> carregarContagensTuss19(
     }
 
     if (caminhoManifesto.empty())
-    {
-        if (versaoCatalogo == "202501")
-            throw std::runtime_error(
-                "Nao foi possivel localizar data/reference/tuss19_manifest.csv.");
         return {};
-    }
 
     std::ifstream arquivo(caminhoManifesto);
     if (!arquivo)
@@ -181,8 +176,6 @@ std::map<std::size_t, std::size_t> carregarContagensTuss19(
             throw std::runtime_error("Parte duplicada no manifesto TUSS 19: " + versao);
     }
 
-    if (versaoCatalogo == "202501" && contagens.empty())
-        throw std::runtime_error("Manifesto TUSS 19 sem contagens para 202501.");
     if (!contagens.empty() && contagens.rbegin()->first != contagens.size())
         throw std::runtime_error("Manifesto TUSS 19 possui lacuna entre as partes.");
     return contagens;
@@ -228,7 +221,10 @@ std::vector<ReferenciaCatalogoTuss> resolverReferenciasTuss19(
 
         if (!partes.empty())
         {
-            if (!contagens.empty() && partes.size() != contagens.size())
+            if (contagens.empty())
+                throw std::runtime_error(
+                    "Manifesto TUSS 19 sem contagens para " + versaoCatalogo + ".");
+            if (partes.size() != contagens.size())
                 throw std::runtime_error(
                     "Catalogo TUSS 19 incompleto: quantidade de partes divergente em " +
                     versaoCatalogo + ".");
@@ -246,8 +242,11 @@ std::vector<ReferenciaCatalogoTuss> resolverReferenciasTuss19(
                 if (parte == partes.end())
                     throw std::runtime_error("Parte do catalogo TUSS 19 ausente");
                 const auto contagem = contagens.find(i);
-                const std::size_t registrosEsperados =
-                    contagem == contagens.end() ? 0 : contagem->second;
+                if (contagem == contagens.end())
+                    throw std::runtime_error(
+                        "Contagem da parte ausente no manifesto TUSS 19: " +
+                        std::to_string(i));
+                const std::size_t registrosEsperados = contagem->second;
                 referencias.push_back(
                     {parte->second.string(), "19", registrosEsperados});
             }
