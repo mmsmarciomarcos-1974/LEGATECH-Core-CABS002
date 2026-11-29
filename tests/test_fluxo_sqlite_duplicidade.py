@@ -156,7 +156,7 @@ def main():
         motivos = json.loads(rejeitado["MOTIVOS_JSON"])
 
         exigir(
-            "DUPLICIDADE: registro repetido (11 campos identicos)" in motivos,
+            "DUPLICIDADE: registro repetido (campos identicos)" in motivos,
             f"motivo de duplicidade nao encontrado: {motivos}"
         )
 
