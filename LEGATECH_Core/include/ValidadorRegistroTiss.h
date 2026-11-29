@@ -11,7 +11,8 @@
 class ValidadorRegistroTiss
 {
     const CatalogoTuss* catalogo; // Deve sobreviver ao validador.
-    std::set<std::array<std::string, 11>> registrosVistos;
+    // A chave cobre o layout atual; layouts de 11 campos deixam os dois campos pagos vazios.
+    std::set<std::array<std::string, 13>> registrosVistos;
 public:
     explicit ValidadorRegistroTiss(const CatalogoTuss* catalogo = nullptr)
         : catalogo(catalogo) {}
