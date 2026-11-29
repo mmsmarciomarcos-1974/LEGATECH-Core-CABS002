@@ -799,7 +799,7 @@ ValidadorRegistroTiss::validar(
     // Um ou mais motivos:
     //     REJEITADO
     //
-    const std::array<std::string, 11> chaveRegistro{
+    const std::array<std::string, 13> chaveRegistro{
         registro.getIdEventoAtencaoSaude(),
         registro.getUfPrestador(),
         registro.getDtRealizacao(),
@@ -808,6 +808,8 @@ ValidadorRegistroTiss::validar(
         registro.getQtItemEventoInformado(),
         registro.getVlItemEventoInformado(),
         registro.getVlItemPagoFornecedor(),
+        registro.getQtItemEventoPago(),
+        registro.getVlItemEventoPago(),
         registro.getUnidadeMedida(),
         registro.getIndPacote(),
         registro.getIndTabelaPropria()
@@ -816,7 +818,7 @@ ValidadorRegistroTiss::validar(
     if (!registrosVistos.insert(chaveRegistro).second)
     {
         resultado.adicionarMotivo(
-            "DUPLICIDADE: registro repetido (11 campos identicos)"
+            "DUPLICIDADE: registro repetido (campos identicos)"
         );
     }
     return resultado;
