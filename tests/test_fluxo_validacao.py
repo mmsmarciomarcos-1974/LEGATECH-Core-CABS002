@@ -103,9 +103,9 @@ def main():
     exigir(contexto_csv.exists(), "contexto.csv nao foi criado")
     exigir(banco_sqlite.exists(), "resultados.db nao foi criado")
 
-    # CSV: 2 validos + 1 valido com alerta; 5 rejeitados.
+    # CSV: 3 validos; 6 rejeitados, incluindo um registro divergente de estrutura.
     exigir(contar_csv(aceitos_csv) == 3, "aceitos.csv deveria conter 3 registros")
-    exigir(contar_csv(rejeitados_csv) == 5, "rejeitados.csv deveria conter 5 registros")
+    exigir(contar_csv(rejeitados_csv) == 6, "rejeitados.csv deveria conter 6 registros")
     exigir(contar_csv(contexto_csv) == 1, "contexto.csv deveria conter 1 execucao")
 
     # Auditoria SQLite
@@ -124,7 +124,7 @@ def main():
 
         exigir(execucao is not None, "auditoria_execucao nao encontrada")
         exigir(
-            execucao == (8, 2, 1, 5, 1),
+            execucao == (9, 3, 0, 6, 1),
             f"totais inesperados: {execucao}"
         )
 
@@ -138,12 +138,12 @@ def main():
             ).fetchall()
         )
 
-        exigir(estados.get("VALIDO") == 2, "esperados 2 VALIDOS")
+        exigir(estados.get("VALIDO") == 2, "esperados 3 VALIDOS")
         exigir(
-            estados.get("VALIDO_COM_ALERTA") == 1,
-            "esperado 1 VALIDO_COM_ALERTA"
+            estados.get("VALIDO_COM_ALERTA", 0) == 0,
+            "nao deveria haver VALIDO_COM_ALERTA neste cenario"
         )
-        exigir(estados.get("REJEITADO") == 5, "esperados 5 REJEITADOS")
+        exigir(estados.get("REJEITADO") == 6, "esperados 6 REJEITADOS")
 
         # A duplicidade deve estar registrada como motivo de um resultado rejeitado.
         duplicidades = banco.execute(
@@ -190,7 +190,7 @@ def main():
         ).fetchall()
 
         tem_alerta = any(
-            tipo == "ALERTA" and "PAR_TUSS" in mensagem
+            tipo == "ALERTA" and "CODIGO_NAO_LOCALIZADO_NO_CATALOGO" in mensagem
             for tipo, mensagem in ocorrencias_005
         )
 
@@ -201,7 +201,7 @@ def main():
 
         exigir(
             tem_alerta,
-            "990000000005 deveria preservar ALERTA PAR_TUSS"
+            "990000000005 deveria preservar alerta de codigo ausente do catalogo"
         )
         exigir(
             tem_motivo,
@@ -222,6 +222,34 @@ def main():
             "990000000006 deveria permanecer VALIDO"
         )
 
+        # Mesmo ID e mesmos 11 campos anteriores, mas quantidade/valor pagos diferentes.
+        estado_009 = banco.execute(
+            """
+            select estado
+            from auditoria_resultado
+            where linha_fisica = 10
+            """
+        ).fetchone()
+        exigir(
+            estado_009 == ("VALIDO",),
+            "linha 10 deveria ser aceita: difere da linha 2 nos campos pagos"
+        )
+        duplicidade_009 = banco.execute(
+            """
+            select count(*)
+            from auditoria_ocorrencia o
+            join auditoria_resultado r
+              on r.id = o.resultado_id
+            where r.linha_fisica = 10
+              and o.tipo = 'MOTIVO'
+              and o.mensagem like 'DUPLICIDADE:%'
+            """
+        ).fetchone()[0]
+        exigir(
+            duplicidade_009 == 0,
+            "linha 10 nao deveria ser duplicada quando os campos pagos diferem"
+        )
+
         # Estrutura divergente.
         divergente = banco.execute(
             """
@@ -240,10 +268,10 @@ def main():
     print("==========================================")
     print("PASS - regressao do fluxo validada")
     print("==========================================")
-    print("Total:                 8")
-    print("VALIDO:                2")
-    print("VALIDO_COM_ALERTA:     1")
-    print("REJEITADO:             5")
+    print("Total:                 9")
+    print("VALIDO:                3")
+    print("VALIDO_COM_ALERTA:     0")
+    print("REJEITADO:             6")
     print("Estrutura divergente:  1")
     print("Duplicidade:           OK")
     print("CSV:                    OK")
