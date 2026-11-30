@@ -2,6 +2,8 @@
 #include "ValidadorRegistroTiss.h"
 #include "CsvDAOEntrada.h"
 #include "ContratoAmbDetAte2022.h"
+#include "ContratoAmbDet2023Plus.h"
+#include "SeletorDicionarioTiss.h"
 #include "SQLiteDAOEntrada.h"
 #include "SQLiteDAOSaida.h"
 #include "ProcessadorTiss.h"
@@ -29,6 +31,25 @@ int main(int argc, char* argv[])
 try
 {
     exigir(argc == 5, "caminhos dos catalogos 22, 63, diretorio TUSS 19 e catalogo 60");
+
+    // Fronteira dos layouts AMB_DET: dezembro/2022 é legado; janeiro/2023 é novo.
+    const ContratoAmbDetAte2022 contratoAte2022;
+    const ContratoAmbDet2023Plus contratoDesde2023;
+    const SeletorDicionarioTiss seletorDicionario;
+    const ContextoTiss contexto202212("PR", "202212", "AMB_DET", "teste");
+    const ContextoTiss contexto202301("PR", "202301", "AMB_DET", "teste");
+    exigir(contratoAte2022.suporta(contexto202212),
+           "contrato legado deve incluir 202212");
+    exigir(!contratoAte2022.suporta(contexto202301),
+           "contrato legado deve excluir 202301");
+    exigir(!contratoDesde2023.suporta(contexto202212),
+           "contrato 2023 deve excluir 202212");
+    exigir(contratoDesde2023.suporta(contexto202301),
+           "contrato 2023 deve incluir 202301");
+    exigir(seletorDicionario.selecionar(contexto202212) == PeriodoDicionarioTiss::ATE_2022,
+           "dicionario legado deve ser selecionado em 202212");
+    exigir(seletorDicionario.selecionar(contexto202301) == PeriodoDicionarioTiss::A_PARTIR_2023,
+           "dicionario 2023 deve ser selecionado em 202301");
     CatalogoTuss catalogo(argv[1], "202501", "22");
     exigir(catalogo.tamanho() == 5964, "carga integral");
     exigir(catalogo.consultar("19", "10101012") == nullptr, "par isolado por tabela");
