@@ -41,6 +41,7 @@
 		<Unit filename="include/AuditoriaValidacao.h" />
 		<Unit filename="include/CatalogoTuss.h" />
 		<Unit filename="include/ContextoTiss.h" />
+		<Unit filename="include/PeriodoTiss.h" />
 		<Unit filename="include/ContratoAmbDet2023Plus.h" />
 		<Unit filename="include/ContratoAmbDetAte2022.h" />
 		<Unit filename="include/ContratoAmbDetV1.h" />
