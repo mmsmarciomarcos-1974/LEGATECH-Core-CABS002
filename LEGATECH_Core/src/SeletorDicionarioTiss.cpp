@@ -1,4 +1,5 @@
 #include "../include/SeletorDicionarioTiss.h"
+#include "../include/PeriodoTiss.h"
 
 PeriodoDicionarioTiss
 SeletorDicionarioTiss::selecionar(
@@ -8,7 +9,7 @@ SeletorDicionarioTiss::selecionar(
     const std::string& competencia =
         contexto.getCompetencia();
 
-    if (competencia <= "202212")
+    if (competencia < COMPETENCIA_INICIAL_TISS_2023)
     {
         return PeriodoDicionarioTiss::ATE_2022;
     }
