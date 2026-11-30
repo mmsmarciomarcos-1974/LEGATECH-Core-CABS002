@@ -292,6 +292,76 @@ def main():
             "esperada 1 ocorrencia de estrutura divergente"
         )
 
+    # Regressao separada para o CSV legado de 11 campos.
+    entrada_legado = ROOT / "data" / "sample" / "PR_202501_AMB_DET_validacao_legado.csv"
+    saida_legado_base = SAIDA.parent / "saida_regressao_csv_legado"
+
+    exigir(entrada_legado.exists(), f"Massa legada nao encontrada: {entrada_legado}")
+
+    if saida_legado_base.exists():
+        shutil.rmtree(saida_legado_base)
+    for pasta_anterior in saida_legado_base.parent.glob(saida_legado_base.name + "_*"):
+        if pasta_anterior.is_dir():
+            shutil.rmtree(pasta_anterior)
+
+    comando_legado = [
+        str(EXE),
+        str(entrada_legado),
+        str(TUSS22),
+        str(TUSS63),
+        "--export",
+        str(saida_legado_base),
+    ]
+    processo_legado = subprocess.run(
+        comando_legado,
+        cwd=CORE,
+        env=ambiente,
+        check=False
+    )
+    exigir(
+        processo_legado.returncode == 0,
+        f"Core CSV legado retornou RC={processo_legado.returncode}"
+    )
+
+    pastas_legado = list(
+        saida_legado_base.parent.glob(saida_legado_base.name + "_*")
+    )
+    exigir(bool(pastas_legado), "saida do CSV legado nao foi criada")
+    saida_legada = max(pastas_legado, key=lambda pasta: pasta.stat().st_mtime)
+    aceitos_legado = arquivo_exportado(saida_legada, "aceitos", "csv")
+    rejeitados_legado = arquivo_exportado(saida_legada, "rejeitados", "csv")
+    auditoria_legada = arquivo_exportado(saida_legada, "resultados", "db")
+
+    exigir(contar_csv(aceitos_legado) == 1, "CSV legado deveria manter 1 registro aceito")
+    exigir(contar_csv(rejeitados_legado) == 1, "CSV legado deveria rejeitar a repeticao")
+    exigir(auditoria_legada.exists(), "auditoria do CSV legado nao foi criada")
+
+    with sqlite3.connect(auditoria_legada) as banco_legado:
+        totais_legados = banco_legado.execute(
+            """
+            select total, validos, alertas, rejeitados, estrutura_divergente
+            from auditoria_execucao
+            """
+        ).fetchone()
+        exigir(
+            totais_legados == (2, 1, 0, 1, 0),
+            f"totais inesperados no CSV legado: {totais_legados}"
+        )
+        repeticoes_legadas = banco_legado.execute(
+            """
+            select count(*)
+            from auditoria_ocorrencia
+            where tipo = 'MOTIVO'
+              and mensagem like 'DUPLICIDADE:%'
+            """
+        ).fetchone()[0]
+        exigir(
+            repeticoes_legadas == 1,
+            f"esperada 1 duplicidade no CSV legado, encontradas {repeticoes_legadas}"
+        )
+
+    print("PASS - compatibilidade CSV legado de 11 campos")
+
     print()
     print("==========================================")
     print("PASS - regressao do fluxo validada")
