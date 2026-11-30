@@ -19,9 +19,7 @@ Assim, no CSV atual, diferenças em quantidade ou valor pagos distinguem os regi
 
 ## Evidências de teste
 
-- `py tests\test_fluxo_validacao.py`: passou com o caso duplicado na massa controlada; a auditoria registra o motivo.
-- `py tests\test_fluxo_sqlite.py`: passou com os 10 registros originais.
-- `py tests\test_fluxo_sqlite_duplicidade.py`: passou; uma cópia temporária do banco recebeu uma linha repetida, que foi rejeitada. O banco original foi preservado.
+Os testes SQLite controlados já confirmaram que uma repetição idêntica é rejeitada. A regressão CSV foi atualizada para o layout de 13 campos e agora inclui dois casos explícitos: repetição idêntica e mesmos 11 campos anteriores com diferença em quantidade/valor pagos. Essa versão atualizada da regressão ainda aguarda reexecução no Windows e no Ubuntu; os resultados anteriores da massa de 11 colunas não comprovam esse novo caso.
 
 ## Limite operacional
 
