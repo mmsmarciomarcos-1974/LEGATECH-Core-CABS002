@@ -165,6 +165,10 @@ A regra complementar **DUP-01** compara todos os campos disponíveis no layout: 
 
 **Distinção em relação ao baseline:** RF07 significa registrar motivos de rejeição. DUP-01 identifica a detecção de registros duplicados, uma regra adicional, sem alterar a lista ou a numeração dos requisitos aceitos. Eventual incorporação de DUP-01 como novo requisito depende de aprovação do responsável pela disciplina.
 
+## Corte de período do layout AMB_DET
+
+A competência inicial do layout a partir de 2023 está centralizada em `LEGATECH_Core/include/PeriodoTiss.h` e é usada pelos dois contratos e pelo seletor de dicionário. O teste `tests/test_catalogo_tuss.cpp` verifica a fronteira: 202212 permanece no contrato/dicionário legado e 202301 seleciona o layout/período novo. Essa alteração ainda aguarda compilação e execução da suíte após a centralização.
+
 ## Evidência de execução cruzada
 
 Em 02/11/2026, o Code::Blocks Release executou `data/sample/PR_202501_AMB_DET_validacao.csv` no Windows e no Ubuntu, usando caminhos relativos. Ambos retornaram 0, processaram 8 registros e exportaram em `../data/output/saida_codeblocks`. O [README](README.md) registra os totais e a delimitação dessa evidência.
