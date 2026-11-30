@@ -1,11 +1,12 @@
 #include "../include/ContratoAmbDet2023Plus.h"
+#include "../include/PeriodoTiss.h"
 
 bool ContratoAmbDet2023Plus::suporta(
     const ContextoTiss& contexto
 ) const
 {
     return contexto.getTipoArquivo() == "AMB_DET"
-        && contexto.getCompetencia() >= "202301";
+        && contexto.getCompetencia() >= COMPETENCIA_INICIAL_TISS_2023;
 }
 
 std::string ContratoAmbDet2023Plus::getNome() const
