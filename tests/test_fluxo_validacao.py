@@ -103,8 +103,8 @@ def main():
     exigir(contexto_csv.exists(), "contexto.csv nao foi criado")
     exigir(banco_sqlite.exists(), "resultados.db nao foi criado")
 
-    # CSV: 3 validos; 6 rejeitados, incluindo um registro divergente de estrutura.
-    exigir(contar_csv(aceitos_csv) == 3, "aceitos.csv deveria conter 3 registros")
+    # CSV: 4 validos; 6 rejeitados, incluindo um registro divergente de estrutura.
+    exigir(contar_csv(aceitos_csv) == 4, "aceitos.csv deveria conter 4 registros")
     exigir(contar_csv(rejeitados_csv) == 6, "rejeitados.csv deveria conter 6 registros")
     exigir(contar_csv(contexto_csv) == 1, "contexto.csv deveria conter 1 execucao")
 
@@ -124,7 +124,7 @@ def main():
 
         exigir(execucao is not None, "auditoria_execucao nao encontrada")
         exigir(
-            execucao == (9, 3, 0, 6, 1),
+            execucao == (10, 4, 0, 6, 1),
             f"totais inesperados: {execucao}"
         )
 
@@ -138,7 +138,7 @@ def main():
             ).fetchall()
         )
 
-        exigir(estados.get("VALIDO") == 3, "esperados 3 VALIDOS")
+        exigir(estados.get("VALIDO") == 4, "esperados 4 VALIDOS")
         exigir(
             estados.get("VALIDO_COM_ALERTA", 0) == 0,
             "nao deveria haver VALIDO_COM_ALERTA neste cenario"
@@ -232,7 +232,7 @@ def main():
         ).fetchone()
         exigir(
             estado_009 == ("VALIDO",),
-            "linha 10 deveria ser aceita: difere da linha 2 nos campos pagos"
+            "linha 10 deveria ser aceita: somente QT_ITEM_EVENTO_PAGO difere"
         )
         duplicidade_009 = banco.execute(
             """
@@ -247,7 +247,35 @@ def main():
         ).fetchone()[0]
         exigir(
             duplicidade_009 == 0,
-            "linha 10 nao deveria ser duplicada quando os campos pagos diferem"
+            "linha 10 nao deveria ser duplicada quando QT_ITEM_EVENTO_PAGO difere"
+        )
+
+        # Mantem os 11 campos anteriores e altera apenas VL_ITEM_EVENTO_PAGO.
+        estado_010 = banco.execute(
+            """
+            select estado
+            from auditoria_resultado
+            where linha_fisica = 11
+            """
+        ).fetchone()
+        exigir(
+            estado_010 == ("VALIDO",),
+            "linha 11 deveria ser aceita: somente VL_ITEM_EVENTO_PAGO difere"
+        )
+        duplicidade_010 = banco.execute(
+            """
+            select count(*)
+            from auditoria_ocorrencia o
+            join auditoria_resultado r
+              on r.id = o.resultado_id
+            where r.linha_fisica = 11
+              and o.tipo = 'MOTIVO'
+              and o.mensagem like 'DUPLICIDADE:%'
+            """
+        ).fetchone()[0]
+        exigir(
+            duplicidade_010 == 0,
+            "linha 11 nao deveria ser duplicada quando VL_ITEM_EVENTO_PAGO difere"
         )
 
         # Estrutura divergente.
@@ -268,8 +296,8 @@ def main():
     print("==========================================")
     print("PASS - regressao do fluxo validada")
     print("==========================================")
-    print("Total:                 9")
-    print("VALIDO:                3")
+    print("Total:                 10")
+    print("VALIDO:                4")
     print("VALIDO_COM_ALERTA:     0")
     print("REJEITADO:             6")
     print("Estrutura divergente:  1")
