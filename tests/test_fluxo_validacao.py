@@ -138,7 +138,7 @@ def main():
             ).fetchall()
         )
 
-        exigir(estados.get("VALIDO") == 2, "esperados 3 VALIDOS")
+        exigir(estados.get("VALIDO") == 3, "esperados 3 VALIDOS")
         exigir(
             estados.get("VALIDO_COM_ALERTA", 0) == 0,
             "nao deveria haver VALIDO_COM_ALERTA neste cenario"
