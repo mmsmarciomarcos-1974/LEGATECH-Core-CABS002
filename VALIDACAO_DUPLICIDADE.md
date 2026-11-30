@@ -19,9 +19,9 @@ Assim, no CSV atual, diferenças em quantidade ou valor pagos distinguem os regi
 
 ## Evidências de teste
 
-- Em Windows, `py tests\test_fluxo_validacao.py` passou com 9 registros na primeira versão da fixture de 13 campos: 3 válidos, 0 válidos com alerta, 6 rejeitados e 1 divergência estrutural. A fixture foi ampliada depois para separar as diferenças em `QT_ITEM_EVENTO_PAGO` e `VL_ITEM_EVENTO_PAGO`; essa ampliação ainda aguarda execução.
+- Em Windows, `py tests\test_fluxo_validacao.py` passou com a fixture de 13 campos: 10 registros, 4 válidos, 0 válidos com alerta, 6 rejeitados e 1 divergência estrutural. Foram exercitadas separadamente as diferenças em `QT_ITEM_EVENTO_PAGO` e `VL_ITEM_EVENTO_PAGO`; ambos os registros foram aceitos sem motivo de duplicidade.
 - Em Windows, `py tests\test_fluxo_sqlite_duplicidade.py` passou com 11 registros: os 10 originais foram aceitos e a cópia repetida foi rejeitada. O banco original foi preservado.
-- A fixture revisada ainda não foi executada no Ubuntu.
+- A mesma regressão passou a incluir um caso de CSV legado com 11 campos; esse novo caso ainda aguarda execução. A fixture revisada ainda não foi executada no Ubuntu.
 
 ## Limite operacional
 
