@@ -94,14 +94,19 @@ py tools\testar_tuss.py
 
 Se o MinGW estiver instalado em outro local, ajuste o caminho para a pasta que contém `gcc.exe` e `g++.exe`. A suíte não processa a massa local integral nem mede o desempenho dela. A execução registrada em 02/12/2026 concluiu no Windows todos os cenários exibidos.
 
-## Correspondência com os requisitos da atividade
+## Situação dos itens 1 a 4
+
+| Item | Situação para a entrega |
+|---|---|
+| **1. Selecionar arquivo local** | Atendido por caminho informado como argumento na linha de comando; não há seletor gráfico. |
+| **2. Ler dois formatos via DAO** | Atendido para CSV e SQLite, usando o conjunto público da ANS como demonstração. A entrada SQLite espera a tabela normalizada `registro_tiss` com o esquema do projeto. |
+| **3. Validar estrutura antes dos registros** | Atendido: o CSV verifica cabeçalho e estrutura; a entrada SQLite verifica tabela e colunas exigidas. |
+| **4. Validar campos, tipos, faixas e domínios** | Implementado no perfil operacional AMB_DET, com limites documentados. Há uma ressalva: os dois campos pagos do layout de 13 colunas são preservados e usados na duplicidade, mas não têm validações próprias no código. |
+
+## Correspondência dos itens 5 a 10 com a execução
 
 | Item | Como reproduzir ou observar |
 |---|---|
-| 1. Seleção de arquivo local | Trocar o caminho do primeiro argumento CSV; a seleção é feita por caminho na linha de comando. |
-| 2. Dois formatos e DAO | Executar os passos 3 e 4; CSV e SQLite chegam ao mesmo modelo interno por DAOs de entrada. |
-| 3. Estrutura mínima | Usar a amostra CSV e observar a rejeição estrutural; o DAO SQLite também verifica a tabela e as colunas necessárias. |
-| 4. Regras para campos | Observar os motivos/alertas da amostra e consultar [VALIDACAO_CAMPOS.md](../VALIDACAO_CAMPOS.md) para escopo e limites. |
 | 5. Datas e Y2K38 | Cenários automatizados em `tools/testar_tuss.py` e detalhamento em [VALIDACAO_TEMPORAL.md](../VALIDACAO_TEMPORAL.md). |
 | 6. Classificação | Coluna `ESTADO` nas saídas e resumo do console. |
 | 7. Motivos de rejeição | `MOTIVOS_JSON` em `rejeitados_<timestamp>.csv` e ocorrências no SQLite de saída. |
