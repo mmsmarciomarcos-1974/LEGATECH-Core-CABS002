@@ -78,6 +78,21 @@ def main():
         str(SAIDA),
     ]
 
+    # RF01: sem caminho informado, o Core deve pedir uma entrada em vez de usar a amostra.
+    sem_entrada = subprocess.run(
+        [str(EXE)],
+        cwd=CORE,
+        env=ambiente,
+        capture_output=True,
+        text=True,
+        check=False
+    )
+    exigir(sem_entrada.returncode == 1, "Core deveria exigir o caminho do arquivo CSV")
+    exigir(
+        "Informe o caminho do arquivo CSV" in sem_entrada.stderr,
+        "mensagem de caminho de entrada obrigatorio ausente"
+    )
+
     print("\nExecutando Core...")
     processo = subprocess.run(
         comando,
