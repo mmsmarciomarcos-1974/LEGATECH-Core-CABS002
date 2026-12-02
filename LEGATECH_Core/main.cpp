@@ -336,7 +336,7 @@ try
 
     if (argc > 5)
     {
-        std::cerr << "Uso: LEGATECH_Core arquivo.csv [catalogo22.csv [auditoria.db [catalogo63.csv]]] [--catalogo-tuss AAAAMM] [--export pasta_nova]\\n";
+        std::cerr << "Uso: LEGATECH_Core arquivo.csv [catalogo22.csv [auditoria.db [catalogo63.csv]]] [--catalogo-tuss AAAAMM] [--export pasta_nova]\n";
         return 1;
     }
     // Carregado uma vez; falha de referencia interrompe antes de ler a massa.
