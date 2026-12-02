@@ -167,7 +167,7 @@ A regra complementar **DUP-01** compara todos os campos disponíveis no layout: 
 
 ## Corte de período do layout AMB_DET
 
-A competência inicial do layout a partir de 2023 está centralizada em `LEGATECH_Core/include/PeriodoTiss.h` e é usada pelos dois contratos e pelo seletor de dicionário. O teste `tests/test_catalogo_tuss.cpp` verifica a fronteira: 202212 permanece no contrato/dicionário legado e 202301 seleciona o layout/período novo. Essa alteração ainda aguarda compilação e execução da suíte após a centralização.
+A competência inicial do layout a partir de 2023 está centralizada em `LEGATECH_Core/include/PeriodoTiss.h` e é usada pelos dois contratos e pelo seletor de dicionário. O teste `tests/test_catalogo_tuss.cpp` verifica a fronteira: 202212 permanece no contrato/dicionário legado e 202301 seleciona o layout/período novo. A suíte abrangente `tools/testar_tuss.py`, concluída no Windows em 02/12/2026, inclui a verificação do contrato histórico e terminou sem falhas. A repetição dessa suíte no Ubuntu após as alterações atuais ainda não foi registrada.
 
 ## Evidência de execução cruzada
 
