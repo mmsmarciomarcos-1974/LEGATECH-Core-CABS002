@@ -331,9 +331,12 @@ try
         if (saidas) std::cout << "Exportacao confirmada: " << pastaExportacao << '\n';
         return 0;
     }
+    if (argc <= 1)
+        throw std::runtime_error("Informe o caminho do arquivo CSV como primeiro argumento.");
+
     if (argc > 5)
     {
-        std::cerr << "Uso: LEGATECH_Core [arquivo.csv [catalogo22.csv [auditoria.db [catalogo63.csv]]]] ou arquivo.csv catalogo22.csv [catalogo63.csv] [--catalogo-tuss AAAAMM] --export pasta_nova\n";
+        std::cerr << "Uso: LEGATECH_Core arquivo.csv [catalogo22.csv [auditoria.db [catalogo63.csv]]] [--catalogo-tuss AAAAMM] [--export pasta_nova]\\n";
         return 1;
     }
     // Carregado uma vez; falha de referencia interrompe antes de ler a massa.
@@ -359,11 +362,7 @@ try
     // IDENTIFICACAO DO CONTEXTO TISS
     // =====================================================
 
-    const std::string caminhoCsv =
-        //"../data/sample/PR_202501_AMB_DET_sample.csv";
-        argc > 1 ? argv[1] : "../data/sample/PR_202501_AMB_DET_sample.csv";
-       //   "../data/sample/PR_201501_AMB_DET.csv";
-       //"../data/sample/PR_202501_AMB_DET.csv";
+    const std::string caminhoCsv = argv[1];
     IdentificadorContextoTiss identificador;
 
     auto contexto =
