@@ -356,15 +356,19 @@ with tempfile.TemporaryDirectory(prefix="legatech-build-") as scratch:
         check_counts(result.stdout, expected)
         published = confirmed_export_path(result.stdout, destination)
         published_outputs[destination] = published
+        timestamp = published.name[len(destination.name) + 1:]
+        require(re.fullmatch(r"\\d{8}_\\d{6}(?:_\\d{2})?", timestamp) is not None,
+                "Timestamp da exportacao invalido")
         rows = []
-        for name in ["aceitos.csv", "rejeitados.csv"]:
-            with (published / name).open(encoding="utf-8", newline="") as stream:
+        for name in ["aceitos", "rejeitados"]:
+            arquivo = published / f"{name}_{timestamp}.csv"
+            with arquivo.open(encoding="utf-8", newline="") as stream:
                 current = list(csv.DictReader(stream, delimiter=";"))
-            require(all((r["ESTADO"] == "REJEITADO") == (name == "rejeitados.csv") for r in current),
+            require(all((r["ESTADO"] == "REJEITADO") == (name == "rejeitados") for r in current),
                     "Classificacao no arquivo CSV incorreto")
             rows.extend(current)
         require(len(rows) == expected[0], "Quantidade CSV divergente")
-        with closing(sqlite3.connect(published / "resultados.db")) as db:
+        with closing(sqlite3.connect(published / f"resultados_{timestamp}.db")) as db:
             require(db.execute("SELECT total,validos,alertas,rejeitados,estrutura_divergente FROM auditoria_execucao").fetchone()
                     == tuple(expected), "Resumo SQLite exportado divergente")
             for r in rows:
@@ -380,7 +384,9 @@ with tempfile.TemporaryDirectory(prefix="legatech-build-") as scratch:
                         "WHERE resultado_id=? AND tipo=? ORDER BY ordem", (saved[0], kind))]
                     require(json.loads(r[label]) == messages, "Ocorrencias perdidas ou alteradas")
         require(set(x.name for x in published.iterdir()) ==
-                {"aceitos.csv", "rejeitados.csv", "contexto.csv", "resultados.db"}, "Arquivos exportados inesperados")
+                {f"aceitos_{timestamp}.csv", f"rejeitados_{timestamp}.csv",
+                 f"contexto_{timestamp}.csv", f"resultados_{timestamp}.db"},
+                "Arquivos exportados inesperados")
         return rows
 
     # RF05: paridade dos motivos/alertas persistidos, alem dos totais.
