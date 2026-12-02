@@ -44,6 +44,10 @@ Rastreabilidade dos requisitos RF01–RF10, testes, resultados e limitações: [
 
 O workflow [Regressão TUSS — Linux e Windows](.github/workflows/regressao-tuss.yml) executa `tools/testar_tuss.py` nas duas plataformas após alterações no branch `main` e em pull requests.
 
+## Guia passo a passo para avaliação
+
+O roteiro de compilação e execução em Windows, com seleção local do arquivo por argumento, demonstração CSV/SQLite, saídas esperadas e correspondência com os dez requisitos, está em [GUIA_REPRODUCAO_AVALIACAO.md](docs/GUIA_REPRODUCAO_AVALIACAO.md).
+
 ## Execução no Windows e no Ubuntu
 
 Em 02/11/2026, o projeto foi executado pelo Code::Blocks, na configuração Release, nos dois sistemas, com caminhos relativos e a mesma massa controlada `data/sample/PR_202501_AMB_DET_validacao.csv`, usando as referências TUSS 22 e 63 de 202501. Este ensaio controlado processou oito registros:
