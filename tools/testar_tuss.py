@@ -357,7 +357,7 @@ with tempfile.TemporaryDirectory(prefix="legatech-build-") as scratch:
         published = confirmed_export_path(result.stdout, destination)
         published_outputs[destination] = published
         timestamp = published.name[len(destination.name) + 1:]
-        require(re.fullmatch(r"\\d{8}_\\d{6}(?:_\\d{2})?", timestamp) is not None,
+        require(re.fullmatch(r"\d{8}_\d{6}(?:_\d{2})?", timestamp) is not None,
                 "Timestamp da exportacao invalido")
         rows = []
         for name in ["aceitos", "rejeitados"]:
