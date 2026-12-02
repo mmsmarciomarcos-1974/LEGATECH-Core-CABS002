@@ -64,5 +64,5 @@ referenciados existem em `data/reference/`. A pasta gerada terá o formato
 ## SQLite — base de demonstração
 
 ```text
---sqlite ../data/sample/entrada_sqlite_demo.db 202501 ../data/reference/tuss22_202501.csv ../data/reference/tuss63_202501.csv --catalogo-tuss 202501 --export ../data/output/saida_codeblocks
+--sqlite ../data/legatech.db 202501 ../data/reference/tuss22_202501.csv ../data/reference/tuss63_202501.csv --catalogo-tuss 202501 --export ../data/output/saida_codeblocks
 ```
