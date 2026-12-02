@@ -63,4 +63,6 @@ python tools\testar_tuss.py
 
 A regressão compila em C++23, transforma as mesmas amostras CSV em bancos temporários de onze colunas TEXT e confere contagens iguais nas duas fontes, com um ou dois catálogos. Confere competência divergente, banco vazio, banco ausente, tabela/coluna ausente e argumentos inválidos. Os bancos temporários são fechados e removidos; a entrada não é alterada.
 
-Esta etapa disponibiliza as duas entradas e demonstra o ponteiro da base no executável. A entrada SQLite apresenta resumo e tempo no console; auditoria dos seus resultados e a segunda saída por DAO continuam pendentes. Não passar um banco de auditoria como entrada `registro_tiss`. A suíte não mede desempenho da massa completa nem substitui o rebuild e a execução no Windows.
+Esta etapa disponibiliza as duas entradas e demonstra o ponteiro da base no executável. A entrada SQLite apresenta resumo e tempo no console. A exportação dos resultados CSV e SQLite também está implementada por DAOs de saída e é acionada com `--export pasta_nova`; os detalhes dos arquivos, da publicação e dos testes estão em [SAIDA_DAO.md](SAIDA_DAO.md). Não passar um banco de auditoria como entrada `registro_tiss`.
+
+Na execução registrada em 02/12/2026 no Windows, `tools/testar_tuss.py` concluiu os cenários automatizados de entrada, incluindo paridade CSV/SQLite, validações e tratamento de falhas. Essa evidência é de regressão controlada: a suíte não mede o desempenho da massa completa nem substitui um ensaio integral.
