@@ -103,16 +103,18 @@ Se o MinGW estiver instalado em outro local, ajuste o caminho para a pasta que c
 | **3. Validar estrutura antes dos registros** | Atendido: o CSV verifica cabeçalho e estrutura; a entrada SQLite verifica tabela e colunas exigidas. |
 | **4. Validar campos, tipos, faixas e domínios** | Implementado no perfil operacional AMB_DET, com limites documentados. Há uma ressalva: os dois campos pagos do layout de 13 colunas são preservados e usados na duplicidade, mas não têm validações próprias no código. |
 
-## Correspondência dos itens 5 a 10 com a execução
+## Situação dos itens 5 a 10
 
-| Item | Como reproduzir ou observar |
+| Item | Situação e como observar |
 |---|---|
-| 5. Datas e Y2K38 | Cenários automatizados em `tools/testar_tuss.py` e detalhamento em [VALIDACAO_TEMPORAL.md](../VALIDACAO_TEMPORAL.md). |
-| 6. Classificação | Coluna `ESTADO` nas saídas e resumo do console. |
-| 7. Motivos de rejeição | `MOTIVOS_JSON` em `rejeitados_<timestamp>.csv` e ocorrências no SQLite de saída. |
-| 8. Representação interna comum | CSV e SQLite produzem `RegistroTissBruto`, descrito em [ENTRADA_DAO.md](../ENTRADA_DAO.md). |
-| 9. Resumo e tempo | Resumo impresso pelo executável após cada processamento. |
-| 10. Exportação em dois formatos | Passar `--export` e conferir CSVs e banco SQLite na pasta gerada. |
+| **5. Datas e compatibilidade temporal** | Implementado para `DT_REALIZACAO`: formato/mês inválido é rejeitado; divergência de competência e datas válidas a partir de 2038-01 geram alerta. O Y2K38 é cenário sintético e preventivo, sem integração real com destino de 32 bits. Veja [VALIDACAO_TEMPORAL.md](../VALIDACAO_TEMPORAL.md). |
+| **6. Classificação por registro** | Atendido: cada resultado recebe `VALIDO`, `VALIDO_COM_ALERTA` ou `REJEITADO`, observável no resumo, nos CSVs e na auditoria SQLite. |
+| **7. Motivos de rejeição** | Atendido: cada rejeitado preserva seus motivos; alertas associados também são mantidos. Confira `MOTIVOS_JSON` em `rejeitados_<timestamp>.csv` e `auditoria_ocorrencia` no SQLite de saída. DUP-01 é uma regra complementar de duplicidade. |
+| **8. Representação interna comum** | Atendido: as DAOs CSV e SQLite produzem `RegistroTissBruto`. A fonte SQLite tem 11 campos e deixa vazios os dois campos pagos que existem no CSV atual de 13 campos; não se afirma paridade de campos que a fonte não contém. Veja [ENTRADA_DAO.md](../ENTRADA_DAO.md). |
+| **9. Resumo e tempo de execução** | Atendido: após processar, o console apresenta total, quantidades por estado, divergências estruturais e duração. |
+| **10. Exportação em dois formatos** | Atendido: com `--export`, os DAOs de saída geram CSV e SQLite; aceitos e rejeitados ficam separados e os alertas/motivos são preservados. Confira os arquivos da pasta timestampada e [SAIDA_DAO.md](../SAIDA_DAO.md). |
+
+Os itens 5 a 10 foram exercitados pela suíte `tools/testar_tuss.py`, concluída no Windows em 02/12/2026. Essa evidência cobre cenários controlados; não é uma nova execução integral da massa pública de milhões de registros.
 
 ## Limites que devem acompanhar a demonstração
 
