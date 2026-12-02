@@ -41,6 +41,7 @@ def expect_failure(args, message):
     require(result.returncode == 1, message + ": retorno diferente de 1")
     require("Falha de configuracao/execucao" in result.stderr, message + ": erro nao comunicado")
     require("Auditoria confirmada" not in result.stdout, message + ": sucesso indevido")
+    return result
 
 
 def check_counts(output, expected):
@@ -339,18 +340,31 @@ with tempfile.TemporaryDirectory(prefix="legatech-build-") as scratch:
 
 
     # RF10: CSV e SQLite devem preservar os mesmos registros e ocorrencias.
+    published_outputs = {}
+
+    def confirmed_export_path(output, base):
+        match = re.search(r"^Exportacao confirmada:\\s*(.+)$", output, re.MULTILINE)
+        require(match is not None, "Caminho da exportacao nao informado")
+        published = Path(match.group(1).strip())
+        require(published.parent == base.parent and published.name.startswith(base.name + "_"),
+                "Exportacao nao respeitou o nome-base e o timestamp")
+        require(published.is_dir(), "Pasta de exportacao nao publicada")
+        return published
+
     def check_export(arguments, destination, expected):
-        check_counts(run([app] + arguments + ["--export", destination]).stdout, expected)
-        require(destination.is_dir(), "Exportacao nao publicada")
+        result = run([app] + arguments + ["--export", destination])
+        check_counts(result.stdout, expected)
+        published = confirmed_export_path(result.stdout, destination)
+        published_outputs[destination] = published
         rows = []
         for name in ["aceitos.csv", "rejeitados.csv"]:
-            with (destination / name).open(encoding="utf-8", newline="") as stream:
+            with (published / name).open(encoding="utf-8", newline="") as stream:
                 current = list(csv.DictReader(stream, delimiter=";"))
             require(all((r["ESTADO"] == "REJEITADO") == (name == "rejeitados.csv") for r in current),
                     "Classificacao no arquivo CSV incorreto")
             rows.extend(current)
         require(len(rows) == expected[0], "Quantidade CSV divergente")
-        with closing(sqlite3.connect(destination / "resultados.db")) as db:
+        with closing(sqlite3.connect(published / "resultados.db")) as db:
             require(db.execute("SELECT total,validos,alertas,rejeitados,estrutura_divergente FROM auditoria_execucao").fetchone()
                     == tuple(expected), "Resumo SQLite exportado divergente")
             for r in rows:
@@ -365,7 +379,7 @@ with tempfile.TemporaryDirectory(prefix="legatech-build-") as scratch:
                     messages = [x[0] for x in db.execute("SELECT mensagem FROM auditoria_ocorrencia "
                         "WHERE resultado_id=? AND tipo=? ORDER BY ordem", (saved[0], kind))]
                     require(json.loads(r[label]) == messages, "Ocorrencias perdidas ou alteradas")
-        require(set(x.name for x in destination.iterdir()) ==
+        require(set(x.name for x in published.iterdir()) ==
                 {"aceitos.csv", "rejeitados.csv", "contexto.csv", "resultados.db"}, "Arquivos exportados inesperados")
         return rows
 
@@ -404,15 +418,19 @@ with tempfile.TemporaryDirectory(prefix="legatech-build-") as scratch:
     special_rows = [["id;\"\n\x00fim", "PR", "2025-01", "10101012", "22", "1", "100", "0", "", "0", "0"]]
     create_input(special_input, special_rows)
     check_export(["--sqlite", special_input, "202501", CATALOG], build / "export_especial", [1, 0, 0, 1, 0])
-    existing = build / "export_sqlite"
+    existing_base = build / "export_sqlite"
+    existing = published_outputs[existing_base]
     existing_before = {f.name: f.read_bytes() for f in existing.iterdir()}
-    expect_failure([app, positive, CATALOG, "--export", existing], "Pasta existente nao pode ser sobrescrita")
-    require({f.name: f.read_bytes() for f in existing.iterdir()} == existing_before, "Exportacao anterior foi alterada")
+    check_export(["--sqlite", relational, "202501", CATALOG], existing, [10, 6, 3, 1, 0])
+    require(published_outputs[existing] != existing, "Nova execucao reutilizou a pasta anterior")
+    require({f.name: f.read_bytes() for f in existing.iterdir()} == existing_before,
+            "Exportacao anterior foi alterada")
     for arguments in [[missing, CATALOG], [invalid, CATALOG],
                       ["--sqlite", invalid_schema, "202501", CATALOG]]:
         destination = build / "export_falha"
-        expect_failure([app] + arguments + ["--export", destination], "Falha nao publica resultados")
-        require(not destination.exists(), "Resultados parciais publicados")
+        result = expect_failure([app] + arguments + ["--export", destination], "Falha nao publica resultados")
+        require("Exportacao confirmada:" not in result.stdout, "Falha confirmou exportacao")
+        require(not list(build.glob("export_falha_*")), "Resultados parciais publicados")
         require(not list(build.glob("export_falha.tmp-*")), "Pasta temporaria nao removida")
     expect_failure([app, positive, CATALOG, "--export", build / "pai_ausente/export"], "Pai de exportacao ausente")
     print("OK: saidas CSV/SQLite por DAO, paridade de estados/ocorrencias, historico, zeros e protecao de resultados")
