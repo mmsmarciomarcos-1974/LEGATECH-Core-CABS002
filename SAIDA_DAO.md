@@ -24,10 +24,10 @@ Cada pasta contem:
 
 | Arquivo | Conteudo |
 |---|---|
-| aceitos.csv | Registros validos e validos com alerta; estado e alertas explicitos |
-| rejeitados.csv | Registros rejeitados, todos os motivos e eventuais alertas |
-| contexto.csv | Origem, competencia, contrato, versao/tabelas do catalogo e cabecalho |
-| resultados.db | Auditoria da mesma execucao, resumo, registros e ocorrencias |
+| `aceitos_<AAAAMMDD_HHMMSS>.csv` | Registros validos e validos com alerta; estado e alertas explicitos |
+| `rejeitados_<AAAAMMDD_HHMMSS>.csv` | Registros rejeitados, todos os motivos e eventuais alertas |
+| `contexto_<AAAAMMDD_HHMMSS>.csv` | Origem, competencia, contrato, versao/tabelas do catalogo e cabecalho |
+| `resultados_<AAAAMMDD_HHMMSS>.db` | Auditoria da mesma execucao, resumo, registros e ocorrencias |
 
 Os CSVs usam UTF-8, separador ponto e virgula e aspas duplicadas para escapar aspas. Os onze campos normalizados permanecem textuais, com zeros iniciais preservados. As colunas MOTIVOS_JSON e ALERTAS_JSON contem arrays JSON, preservando ordem e limites de cada mensagem. LINHA_ORIGINAL preserva a linha fisica CSV (inclusive CR quando presente). Uma estrutura rejeitada recebe campos normalizados vazios; a linha original e os motivos continuam disponiveis.
 
@@ -49,6 +49,6 @@ Os formatos sao preparados numa pasta temporaria irma do destino. Os arquivos e 
 python tools\testar_tuss.py
 ```
 
-A regressao compara estados, codigos, linhas originais e todas as ocorrencias nos dois formatos. Inclui contrato historico, estrutura divergente, rejeitado com alerta, banco vazio, zeros, caracteres especiais, protecao das entradas/destinos e cancelamento apos falha real de gravacao SQLite. A entrada continua processada em streaming; nao acumula a massa inteira em memoria.
+A regressao compara os registros normalizados, estados, codigos e ocorrencias exportados em CSV e SQLite. `LINHA_ORIGINAL` é validada separadamente em cada formato: no CSV representa a linha física de origem; na entrada SQLite, uma serialização dos campos consultados. Por isso, o conteúdo dessa coluna não é comparado como se as duas fontes tivessem a mesma representação. A suíte inclui contrato histórico, estrutura divergente, rejeitado com alerta, banco vazio, zeros, caracteres especiais, proteção das entradas/destinos, falha real de gravação SQLite e limpeza do diretório temporário. A entrada continua processada em streaming; não acumula a massa inteira em memória.
 
-Esta etapa atende a exportacao funcional em dois formatos por DAO. A conclusao integral da entrega depende ainda da revisao dos demais requisitos e da validacao da massa completa. A compilacao Windows/Code::Blocks desta alteracao deve ser confirmada antes do merge.
+Na execução registrada em 02/12/2026 no Windows, `tools/testar_tuss.py` concluiu os cenários automatizados de exportação CSV/SQLite. Essa execução comprova a regressão controlada nessa plataforma; não mede o desempenho da massa completa. Para registrar evidência cruzada da versão atual, ainda falta repetir a suíte no Ubuntu.
