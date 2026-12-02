@@ -343,7 +343,7 @@ with tempfile.TemporaryDirectory(prefix="legatech-build-") as scratch:
     published_outputs = {}
 
     def confirmed_export_path(output, base):
-        match = re.search(r"^Exportacao confirmada:\\s*(.+)$", output, re.MULTILINE)
+        match = re.search(r"^Exportacao confirmada:\s*(.+)$", output, re.MULTILINE)
         require(match is not None, "Caminho da exportacao nao informado")
         published = Path(match.group(1).strip())
         require(published.parent == base.parent and published.name.startswith(base.name + "_"),
