@@ -404,7 +404,15 @@ with tempfile.TemporaryDirectory(prefix="legatech-build-") as scratch:
         destino = build / ("datas_" + tag)
         linhas = check_export(args, destino, [5, 0, 3, 2, 0])
         resultados_datas.append(linhas)
-    require(resultados_datas[0] == resultados_datas[1], "Datas: resultados CSV/SQLite divergentes")
+    # A linha original depende da fonte: CSV preserva a linha fisica; SQLite
+    # registra a serializacao dos campos normalizados. Compare os dados e resultados.
+    campos_equivalencia = [campo for campo in resultados_datas[0][0] if campo != "LINHA_ORIGINAL"]
+    resultados_semanticos = [
+        [{campo: linha[campo] for campo in campos_equivalencia} for linha in linhas]
+        for linhas in resultados_datas
+    ]
+    require(resultados_semanticos[0] == resultados_semanticos[1],
+            "Datas: resultados CSV/SQLite divergentes")
     print("OK: datas, rejeicoes e alertas Y2K38 exportados igualmente em CSV e SQLite")
 
     for source, expected in [(positive, [10, 7, 3, 0, 0]), (negative, [10, 6, 3, 1, 0])]:
